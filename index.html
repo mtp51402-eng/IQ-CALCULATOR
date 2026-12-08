@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Clinical IQ & SQ Assessment Studio</title>
+    <meta name="description" content="Vineland Social Maturity Scale (SQ) and adult IQ assessment in Malayalam">
+    <meta name="theme-color" content="#4f46e5">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="IQ & SQ">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+
+<div class="app-shell">
+    <div id="userWorkspace">
+        <div class="hero-header">
+            <div class="hero-badge">Psychometric & Developmental Evaluation</div>
+            <h1 class="hero-title">IQ & Social Quotient Assessment</h1>
+            <p class="hero-sub">കൃത്യമായ പ്രായാധിഷ്ഠിത വിലയിരുത്തലിലൂടെ സാമൂഹിക-മാനസിക നിലവാരവും ബുദ്ധിശക്തി നിലവാരവും കണ്ടെത്തുക.</p>
+        </div>
+
+        <div class="progress-strip">
+            <span class="progress-label" id="progressText">പൂർത്തിയായ ചോദ്യങ്ങൾ: 0 / 89</span>
+            <div class="progress-track">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </div>
+
+        <div class="main-body">
+            <div class="profile-card">
+                <div class="field-group">
+                    <label for="personName">പേര് (Full Name)</label>
+                    <input type="text" id="personName" placeholder="പേര് നൽകുക..." oninput="checkStealthTrigger()" required>
+                </div>
+                <div class="field-group">
+                    <label for="personDob">ജനനത്തീയതി (Date of Birth)</label>
+                    <input type="date" id="personDob" onchange="handleDobChange()" required>
+                </div>
+            </div>
+
+            <div class="mode-grid">
+                <button type="button" class="mode-card active" id="tabChild" onclick="switchAssessmentMode('child')">
+                    <span class="mode-icon child">SQ</span>
+                    <span>
+                        <span class="mode-title">0–15 വയസ്സ് (VSMS Scale)</span>
+                        <span class="mode-desc">89 ചോദ്യങ്ങൾ • Age-Ratio Method</span>
+                    </span>
+                </button>
+                <button type="button" class="mode-card" id="tabAdult" onclick="switchAssessmentMode('adult')">
+                    <span class="mode-icon adult">IQ</span>
+                    <span>
+                        <span class="mode-title">16+ വയസ്സ് (Adult IQ)</span>
+                        <span class="mode-desc">16 ചോദ്യങ്ങൾ • Deviation IQ Method (Mean 100, SD 15)</span>
+                    </span>
+                </button>
+            </div>
+
+            <div id="childQuestionsContainer"></div>
+            <div id="adultQuestionsContainer" style="display:none;"></div>
+
+            <div class="cta-wrap">
+                <button type="button" class="primary-cta" onclick="runAssessment()">റിസൾട്ട് കണ്ടെത്തുക (Generate Report)</button>
+            </div>
+
+            <div id="resultPanel">
+                <div class="result-kicker">Official Assessment Summary</div>
+                <h2 class="result-person" id="outName"></h2>
+                <div class="result-age" id="outAge"></div>
+
+                <div class="score-monolith">
+                    <div class="score-caption" id="outScoreLabel">Score</div>
+                    <div class="score-number" id="outScore">0</div>
+                    <div class="score-tier" id="outCategory"></div>
+                </div>
+
+                <div class="scale-panel">
+                    <div class="scale-heading">നിലവാര പാറ്റേൺ — കുറഞ്ഞത്, ശരാശരി, കൂടിയത്</div>
+                    <div class="bar-wrap">
+                        <div class="pin-pointer" id="scorePin" style="left: 50%;">100</div>
+                    </div>
+                    <div class="bar-labels">
+                        <span>55</span>
+                        <span>70</span>
+                        <span>85</span>
+                        <span>100 (Average)</span>
+                        <span>115</span>
+                        <span>130</span>
+                        <span>145+</span>
+                    </div>
+
+                    <div class="pattern-cards">
+                        <div class="p-card low">
+                            <strong>കുറഞ്ഞത് (Below Average)</strong><br>
+                            <strong>90-ൽ താഴെ:</strong> ശരാശരിയിൽ താഴെ. 70-ൽ താഴെ എങ്കിൽ പ്രത്യേക പിന്തുണയും പരിശീലനവും നൽകേണ്ടതാണ്.
+                        </div>
+                        <div class="p-card mid">
+                            <strong>ശരാശരി (Average)</strong><br>
+                            <strong>90 – 109:</strong> സാധാരണയും മികച്ചതുമായ ശരാശരി നിലവാരം (100 ആണ് കേന്ദ്ര ശരാശരി).
+                        </div>
+                        <div class="p-card high">
+                            <strong>കൂടിയത് (Above Average)</strong><br>
+                            <strong>110 – 119:</strong> High Average<br>
+                            <strong>120 – 129:</strong> Superior<br>
+                            <strong>130+:</strong> Very Superior
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <span class="meta-chip" id="outMethod"></span>
+                </div>
+                <div class="cloud-note" id="cloudSaveMessage"></div>
+                <button type="button" class="print-action" onclick="window.print()">Print / Save as PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminWorkspace">
+        <div class="admin-header">
+            <div>
+                <h2 style="margin:0; color:#818cf8;">Admin Records Console</h2>
+                <small style="color:#94a3b8;">Stored Assessment Submissions (Firebase Realtime Database + ഈ ഉപകരണം)</small>
+            </div>
+            <button type="button" class="btn-sm btn-slate" onclick="closeAdminWorkspace()">Back to Assessment</button>
+        </div>
+
+        <div class="admin-toolbar">
+            <input type="text" id="searchInput" placeholder="പേര് തിരയുക..." oninput="renderRecordsTable()">
+            <button type="button" class="btn-sm btn-blue" onclick="fetchAdminRecords()">Refresh</button>
+            <button type="button" class="btn-sm btn-green" id="pdfBtn" onclick="downloadRecordsPdf()">⬇ PDF (എല്ലാം)</button>
+            <button type="button" class="btn-sm btn-slate" onclick="openPinDialog()">🔑 അഡ്മിൻ നമ്പർ മാറ്റുക</button>
+        </div>
+
+        <div id="cloudBox" class="cloud-box" style="display:none;">
+            <span id="cloudState"></span>
+            <input type="password" id="cloudPass" placeholder="Firebase admin password" autocomplete="current-password">
+            <button type="button" class="btn-sm btn-blue" onclick="cloudSignIn()">Cloud Sign-in</button>
+        </div>
+
+        <div id="adminStatusLine" style="margin-bottom:12px; font-size:0.88rem; color:#fde68a;"></div>
+
+        <div class="table-box">
+            <table>
+                <thead>
+                    <tr>
+                        <th><input type="checkbox" id="selAll" onchange="toggleSelectAll(this.checked)" title="എല്ലാം തിരഞ്ഞെടുക്കുക"></th>
+                        <th>#</th>
+                        <th>പേര്</th>
+                        <th>പ്രായം</th>
+                        <th>സ്കോർ</th>
+                        <th>നിലവാരം</th>
+                        <th>മെത്തേഡ്</th>
+                        <th>തീയതി & സമയം</th>
+                        <th>നീക്കം ചെയ്യുക</th>
+                    </tr>
+                </thead>
+                <tbody id="recordsTableBody">
+                    <tr><td colspan="9">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div id="pinModal" class="modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+    <div class="modal-card">
+        <h3 id="pinTitle">അഡ്മിൻ നമ്പർ മാറ്റുക</h3>
+        <label>ഇപ്പോഴത്തെ അഡ്മിൻ നമ്പർ<input type="password" id="pinOld" autocomplete="off"></label>
+        <label>പുതിയ അഡ്മിൻ നമ്പർ (കുറഞ്ഞത് 6 അക്ഷരം)<input type="password" id="pinNew" autocomplete="off"></label>
+        <label>പുതിയ നമ്പർ വീണ്ടും<input type="password" id="pinNew2" autocomplete="off"></label>
+        <div id="pinMsg" class="modal-msg"></div>
+        <div class="modal-actions">
+            <button type="button" class="btn-sm btn-slate" onclick="closePinDialog()">റദ്ദാക്കുക</button>
+            <button type="button" class="btn-sm btn-blue" onclick="savePin()">സേവ് ചെയ്യുക</button>
+        </div>
+    </div>
+</div>
+
+<button type="button" id="installBtn" class="install-btn" style="display:none;">📲 ആപ്പ് ഇൻസ്റ്റാൾ ചെയ്യുക</button>
+
+<script src="config.js?v=1"></script>
+<script src="core.js?v=1"></script>
+<script src="admin.js?v=1"></script>
+<script src="pdf.js?v=1"></script>
+<script src="pwa.js?v=1"></script>
+</body>
+</html>
