@@ -1,5 +1,5 @@
-const V = 'iq-sq-v1';
-const SHELL = ['./', 'index.html', 'styles.css?v=1', 'config.js?v=1', 'core.js?v=1', 'admin.js?v=1', 'pdf.js?v=1', 'pwa.js?v=1',
+const V = 'iq-sq-v1.1';
+const SHELL = ['./', 'index.html', 'styles.css?v=1', 'config.js?v=1', 'core.js?v=1', 'admin.js?v=2', 'pdf.js?v=1', 'pwa.js?v=1',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));

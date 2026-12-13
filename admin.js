@@ -94,20 +94,17 @@ async function syncPending() {
   if (changed) lsSet(list);
 }
 async function persistSubmission(payload) {
-  const msg = $('cloudSaveMessage');
   payload.id = 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   payload.createdAt = Date.now();
   payload.synced = false;
   const list = lsGet(); list.unshift(payload); lsSet(list);
-  msg.innerText = 'റെക്കോർഡ് ഈ ഉപകരണത്തിൽ സേവ് ചെയ്തു.';
-  if (!cloudOn()) { msg.innerText += ' (ഓഫ്‌ലൈൻ — ഇന്റർനെറ്റ് വരുമ്പോൾ ക്ലൗഡിലേക്ക് അയക്കും)'; return; }
+  if (!cloudOn()) return;
   try {
     if (await cloudPut(payload)) {
       payload.synced = true; lsSet(lsGet().map(r => r.id === payload.id ? { ...r, synced: true } : r));
-      msg.innerText = 'റെക്കോർഡ് വിജയകരമായി Firebase-ൽ സ്റ്റോർ ചെയ്തു.';
       syncPending();
-    } else msg.innerText += ' (ക്ലൗഡ് സേവ് പരാജയപ്പെട്ടു — പിന്നീട് വീണ്ടും ശ്രമിക്കും)';
-  } catch (e) { msg.innerText += ' (ക്ലൗഡ് ലഭ്യമല്ല — പിന്നീട് വീണ്ടും ശ്രമിക്കും)'; }
+    }
+  } catch (e) { /* ഓഫ്‌ലൈൻ — പിന്നീട് syncPending() വഴി വീണ്ടും ശ്രമിക്കും */ }
 }
 window.addEventListener('online', syncPending);
 setTimeout(syncPending, 3000);
