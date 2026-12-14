@@ -79,10 +79,20 @@ async function fetchT(url, opt, ms) {
   try { return await fetch(url, { ...(opt || {}), signal: c.signal }); } finally { clearTimeout(t); }
 }
 async function cloudPut(rec) {
-  const r = await fetchT(dbUrl('records/' + encodeURIComponent(rec.id)), {
-    method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...rec, synced: undefined })
-  });
-  return r.ok;
+  // keepalive: true -> ടാബ് അടച്ചാലും / ആപ്പ് മാറിയാലും ഉടൻ തുടങ്ങിയ അപ്‌ലോഡ് ബ്രൗസർ പശ്ചാത്തലത്തിൽ പൂർത്തിയാക്കും.
+  const opts = {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...rec, synced: undefined }), keepalive: true
+  };
+  // ചെറിയ നെറ്റ്‌വർക്ക് തടസ്സങ്ങളെ അതിജീവിക്കാൻ മൂന്ന് തവണ വരെ ശ്രമിക്കും.
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      const r = await fetchT(dbUrl('records/' + encodeURIComponent(rec.id)), opts, 8000);
+      if (r.ok) return true;
+    } catch (e) { /* ശ്രമിച്ചുകൊണ്ടിരിക്കും */ }
+    if (attempt < 3) await new Promise(res => setTimeout(res, 700 * attempt));
+  }
+  return false;
 }
 async function syncPending() {
   if (!cloudOn()) return;
@@ -107,7 +117,11 @@ async function persistSubmission(payload) {
   } catch (e) { /* ഓഫ്‌ലൈൻ — പിന്നീട് syncPending() വഴി വീണ്ടും ശ്രമിക്കും */ }
 }
 window.addEventListener('online', syncPending);
-setTimeout(syncPending, 3000);
+// ആപ്പ് മിനിമൈസ് ചെയ്യുമ്പോഴും ടാബ് മാറുമ്പോഴും കൂടി ഒരു അവസാന ശ്രമം നടത്തും (keepalive ഉള്ളതിനാൽ ഇത് വിശ്വസനീയമാണ്)
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') syncPending(); });
+window.addEventListener('pagehide', syncPending);
+setTimeout(syncPending, 1500);
+setTimeout(syncPending, 8000);
 
 /* ---------- admin cloud sign-in (Firebase Auth REST) ---------- */
 async function cloudSignIn() {
